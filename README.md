@@ -1,8 +1,9 @@
 # Bridged Ubuntu VM on KVM: its own IP on the LAN, host connects to the network through Wi-Fi
 
-## Goal
+## Why bridged not NAT
 
-- Building a VM with separate network identity -so it appears as a device on the local network- to try new things I learn on,for example: like hosting http server and blocking traffic using iptables and try that from my host or ssh or to try VNC or NFS, etc....
+- The virtual network default(NAT) mode hides the VM on a private `192.168.122.0/24` network behind the host. Only the host can reach it, and your router doesn't know it exists. With a bridge, the VM is a normal LAN device. The router gives it an IP and any device on the local netowrk can reach it.
+- And that makes us for example: able to expose an HTTP server running on the VM to the local network to be able to access it from any device on the network to try iptables(firewall) , like blocking traffic to the HTTP server for example. 
 
 ## Notes before you start
 
@@ -49,12 +50,19 @@ but for our purpose is to make a separate route for the VM to connect to the net
 8. `sudo virsh detach-interface <vm-name> network --mac <mac-address> --config` **NOTE** > From the step 7 table you will get the mac-address(its the mac of the interface which its type is network NOT bridge).
 
 
-9. Finally, open your VM from the GUI app and check by running `ip addr`.![ip-vm](images/ip-addr-vm.png)
+9. Finally, open your VM.  
 
-And also you should have different IP on the host.![ip-host](images/ip-addr-host.png)
 
-And you can also run this in host `bridge link show`.![bridge-link-show](images/bridge-link-show.png)
+## Making sure everything is working
 
+Run `ip addr` on the VM.![ip-vm](images/ip-addr-vm.png)
+
+And run `ip addr` on the host.![ip-host](images/ip-addr-host.png)
+
+* The IPs are different but in the same subnet range `192.168.1.0/24` that means that the VM is connected to the same router as the host, as in NAT mode the IPs will also be different but the VM will be on different range like `192.168.122.50` for example, as in NAT mode the VM gets an IP from a private, isolated subnet managed by the host (typically `192.168.122.0/24`). When the VM talks to the outside world, the host intercepts the traffic, swaps the source IP, and acts as a router.
+
+And run this `bridge link show` to see the bridge and a list of physical and virtual ports connected to that bridge.
+![bridge-link-show](images/bridge-link-show.png)
 
 ## Undo 
 
