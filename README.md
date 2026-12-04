@@ -1,4 +1,4 @@
-# Bridged Ubuntu VM on KVM: its own IP on the LAN, host connects to the network through Wi-Fi
+# Bridged Ubuntu VM on KVM with its own IP on the LAN, host connects to the network through Wi-Fi
 
 ## Why bridged not NAT
 
